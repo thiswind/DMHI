@@ -13,4 +13,4 @@ weights at inference time. Entry point:
     from dmhi.method.pipeline import RiemannianImputer
 """
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"

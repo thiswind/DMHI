@@ -10,16 +10,16 @@
   {
    "domain": "mimic",
    "dmhi_mse_3seed": 0.101,
-   "best_baseline": "BRITS",
-   "baseline_mse": 0.247,
-   "reduction_pct": 59.1
+   "best_baseline": "PSW-I",
+   "baseline_mse": 0.216,
+   "reduction_pct": 53.2
   },
   {
    "domain": "air_quality_italy",
    "dmhi_mse_3seed": 0.0538,
-   "best_baseline": "CSDI",
-   "baseline_mse": 0.674,
-   "reduction_pct": 92.0
+   "best_baseline": "PSW-I",
+   "baseline_mse": 0.617,
+   "reduction_pct": 91.3
   },
   {
    "domain": "gait_uci",
@@ -87,7 +87,6 @@
  ],
  "headline": {
   "domain": "mocap_karate",
-  "reduction_pct": 91.5,
-  "note": "PSW-I (Wang et al., ICLR 2025) included among the learning baselines per R3-4; with it included, air_quality_italy is 91.3 and mocap_karate 91.5 is the largest."
+  "reduction_pct": 91.5
  }
 }

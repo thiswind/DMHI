@@ -11,15 +11,25 @@ stated in `results/README.md`.
 | E3 MD recomputation | `scripts/e3_md_recompute.py` | `e3_md/md_table.json` (36 rows: 12 domains x 3 seeds) | R1-2, R3-3 |
 | E4 sensitivity sweep | `scripts/e4_sensitivity.sh` | `e4_sensitivity/` (curves json + 4 figures, 3 domains x 4 params x 3 seeds) | R1-3, R1-5, R2-2, R2-9 |
 | E5 edge deployment | `scripts/e5_edge_pi.py` + `scripts/e5_edge_server.py` + `scripts/e5_deep_mem.py` | `e5_edge/` (11 Pi domains + 3 deep-mem profiles) | R1-4, R2-3, R2-7, R2-8 |
-| E6 PSW-I official rerun | `scripts/e6_psw_official.py` | `e6_psw/psw_i_official_summary.json` (aggregate) | R3-2 |
+| E6 PSW-I official rerun | `scripts/baselines/run_e6_psw_official.py` | `e6_psw/psw_i_official_summary.json` (aggregate) | R3-2 |
 | E7 natural missingness | `scripts/e7_natural_missing.py` | `e7_natural/` (2 domains x 6 protocols x 3 seeds) | R1-1 |
 | E9 incremental update | `scripts/e9_incremental_ab.py` | `e9_incremental/` (2 domains x 3 seeds) | R2-6, R2-9 |
 | T6 abstract number | `scripts/t6_abstract_number.py` | `t6_abstract_number.json` (per-domain MSE reductions) | R3-4 |
 
 ## E3: MD of every method under one definition (R1-2, R3-3)
 
-3-seed means; MD = manifold deviation (eq. 9, k=5 NN form), one shared
+3-seed means; MD = manifold deviation (Eq. 39 of the revised manuscript:
+mean distance to the k=5 nearest reference states), one shared
 definition for all methods, computed by `scripts/e3_md_recompute.py`.
+
+Note: the DMHI MD column below is the recomputed value under this
+definition and is the value printed by `scripts/reproduce_table.py`;
+Table III of the manuscript retains the submitted-version MD column.
+The two agree on 4 domains and differ only in the last digit on 4;
+they differ materially on 4 (air_quality_italy 0.509 vs 0.946,
+physionet2012 0.927 vs 1.063, solo12 0.605 vs 0.631, gait_uci 0.393
+vs 0.375). The recomputed DMHI MD is the lowest of all methods on 9
+of the 12 domains.
 
 | Domain | DMHI MAE | DMHI MD | Linear MD | LOCF MD | Mean MD | PSW-I MD |
 |---|---|---|---|---|---|---|
@@ -39,8 +49,9 @@ definition for all methods, computed by `scripts/e3_md_recompute.py`.
 CSDI MD under this definition: 17.1-67.8 across domains (vs DMHI 0.197-1.202).
 Large CSDI MD is not a metric artifact: coordinate-wise diffusion output leaves
 imputed rows far off the reference manifold of true states. Mean fill reaches
-MD=0 on PhysioNet only because its constant fill coincides with the densest
-manifold region while its MAE is the worst of all methods (0.704), so MD must
+a very low MD on PhysioNet (0.140, the lowest of all methods there) because
+its constant fill lands in a dense region of the reference set, while its MAE
+(0.704) is more than double that of DMHI (0.342), so MD must
 be read jointly with MAE.
 
 ## E4: four-parameter sensitivity sweep (R1-3, R1-5, R2-2, R2-9)
@@ -101,7 +112,13 @@ and [0.05, 0.2] stays usable; d>=4 flat. Figures with the same data:
 
 ## E5: edge deployment measurements (R1-4, R2-3, R2-7, R2-8)
 
-### Raspberry Pi 3 Model B+ (1 GB, arm32, Debian 13, 4 threads), DMHI, 11 domains, seed 7
+### Raspberry Pi 3 Model B+ (1 GB, arm32, Debian 13, 4 threads), DMHI, 11 measured domains, seed 7
+
+The manuscript (Exp-5, Table IX) reports 7 domains: Air Quality,
+BreizhCrops, Gait, Home Gas, MoCap, Delta and Solo-12, all in this table.
+The archive additionally holds 4 ablation/scale-study domains
+(breizh_pheno, cmapss, mc_maze, pulsedb) that are not paper-table
+domains.
 
 | Domain | Latency ms (median) | Peak RSS MB | Energy mJ/sample (est.) |
 |---|---|---|---|
@@ -159,27 +176,36 @@ curves per seed are stored in the `curve` field of the per-seed jsons.
 
 ## E9: incremental update (R2-6, R2-9)
 
-| Domain | Seed | Segments S | Calls incr. vs scratch | Speedup | New-seg MAE | max abs dev |
-|---|---|---|---|---|---|---|
-| mocap_karate | 123 | 25 | 29 vs 434 | 15.0x | 0.1467 | 0.0 |
-| mocap_karate | 42 | 25 | 29 vs 434 | 15.0x | 0.1295 | 0.0 |
-| mocap_karate | 7 | 25 | 29 vs 434 | 15.0x | 0.1321 | 0.0 |
-| physionet2012 | 123 | 12 | 29 vs 434 | 15.0x | 0.3403 | 0.0 |
-| physionet2012 | 42 | 12 | 29 vs 434 | 15.0x | 0.3465 | 0.0 |
-| physionet2012 | 7 | 12 | 29 vs 434 | 15.0x | 0.3278 | 0.0 |
+| Domain | Seed | Window W | Stride S | Arrivals | Calls incr. vs scratch | Speedup | New-seg MAE | max abs dev |
+|---|---|---|---|---|---|---|---|---|
+| mocap_karate | 123 | 100 | 25 | 28 | 29 vs 434 | 15.0x | 0.1467 | 0.0 |
+| mocap_karate | 42 | 100 | 25 | 28 | 29 vs 434 | 15.0x | 0.1295 | 0.0 |
+| mocap_karate | 7 | 100 | 25 | 28 | 29 vs 434 | 15.0x | 0.1321 | 0.0 |
+| physionet2012 | 123 | 48 | 12 | 28 | 29 vs 434 | 15.0x | 0.3403 | 0.0 |
+| physionet2012 | 42 | 48 | 12 | 28 | 29 vs 434 | 15.0x | 0.3465 | 0.0 |
+| physionet2012 | 7 | 48 | 12 | 28 | 29 vs 434 | 15.0x | 0.3278 | 0.0 |
 
-Incremental mode appends segments to existing landmarks/graph instead of
-rebuilding from scratch: identical outputs (max deviation 0.0 on both domains,
-all seeds) at ~15x fewer imputer calls; per-step time stays constant
-(physionet 0.66 s vs 10.15 s scratch mean; mocap 0.12 s vs 1.68 s).
+Incremental mode caches the imputed result of every window (keyed by its
+absolute start) and calls the imputer only for the one window created by
+each new stride; older windows are reused verbatim. The graph, landmarks
+and imputer are unchanged: identical outputs (max deviation 0.0 on both
+domains, all seeds) at ~15x fewer imputer calls. Per-arrival time of the
+incremental arm stays flat (MoCap 0.096-0.123 s, PhysioNet 0.646-0.682 s over
+the whole stream) while the from-scratch arm grows with the stream length
+(MoCap 0.198 s -> 3.298 s; PhysioNet 1.306 s -> 19.146 s).
 
 ## T6: abstract number, per-domain MSE reduction vs strongest learning baseline (R3-4)
 
-| Domain | DMHI MSE (3-seed) | Best baseline | Baseline MSE | Reduction |
+"Strongest" = the learning baseline (BRITS, SAITS, CSDI, ImputeFormer,
+TimeMixer, PSW-I) with the lowest Table II MSE on that domain; classical
+baselines (Linear / Forward fill / Mean fill) are excluded by definition.
+DMHI values are the 3-seed means of the archived per-seed metrics.
+
+| Domain | DMHI MSE (3-seed) | Strongest baseline | Baseline MSE | Reduction |
 |---|---|---|---|---|
 | physionet2012 | 0.41 | CSDI | 0.669 | +38.7% |
-| mimic | 0.101 | BRITS | 0.247 | +59.1% |
-| air_quality_italy | 0.0538 | CSDI | 0.674 | +92.0% |
+| mimic | 0.101 | PSW-I | 0.216 | +53.2% |
+| air_quality_italy | 0.0538 | PSW-I | 0.617 | +91.3% |
 | gait_uci | 0.0536 | CSDI | 0.06 | +10.6% |
 | mocap_karate | 0.0261 | CSDI | 0.307 | +91.5% |
 | gas_home | 0.0203 | CSDI | 0.131 | +84.5% |
@@ -190,8 +216,10 @@ all seeds) at ~15x fewer imputer calls; per-step time stays constant
 | breizh_rs | 0.308 | CSDI | 0.834 | +63.1% |
 | solo12 | 0.0638 | SAITS | 0.225 | +71.6% |
 
-Headline: up to 92.0% lower squared error than the
-strongest learning-based method (air_quality_italy), replacing the
-untraceable 27.8% in the original abstract. mhealth is the honest exception
-(-5.4%, CSDI better there). Computed by `scripts/t6_abstract_number.py`
-from the released checkpoints; display-value convention as in Table II.
+Headline: up to 91.5% lower squared error than the
+strongest learning-based method (mocap_karate), replacing the
+untraceable 27.8% in the original abstract. This is the largest reduction
+across the 12 datasets, as stated in the abstract and in the response to
+R3-4 (DMHI 0.026 vs CSDI 0.307 on MoCap). mhealth is the one domain where
+a learning baseline has the lower MSE (CSDI 0.346 vs DMHI 0.3645). Computed by
+`scripts/t6_abstract_number.py`; display-value convention as in Table II.

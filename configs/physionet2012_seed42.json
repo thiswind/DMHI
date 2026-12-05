@@ -4,7 +4,7 @@
   "pattern": "block",
   "block_size": 20,
   "seed": 42,
-  "d": 8,
+  "d": 12,
   "k": 10,
   "k_clle": 9,
   "epochs": 200,

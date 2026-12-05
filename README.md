@@ -69,10 +69,13 @@ Single run instead of the whole table:
         --block_size 20 --rate 0.9 --seed 7
 
 Expected on x86-64: `MAE=0.051789 / MSE=0.020789 / RMSE=0.144185 /
-MD=0.198525`. Note `--rate` defaults to the checkpoint's build protocol
-(e.g. 0.7 for some domains), not the paper's 0.9. Per-domain, per-seed
-expected values: `results/README.md`. Per-cell hyperparameters:
-`configs/`.
+MD=0.198525`. Always pass `--rate 0.9` as above: without it `--rate`
+defaults to the `missing_rate` recorded in the run's `config.json`, which is
+the build-time default `0.7` in all 36 released runs, not the paper's 0.9,
+and the printed values will not be the table's. Per-domain, per-seed
+expected values: `results/README.md`. The build parameters of a run are
+in its own `config.json` inside the release zip (see `configs/README.md`
+for how the `configs/` directory relates to them).
 
 ## Benchmark
 
@@ -85,7 +88,7 @@ a single domain.
 
     src/dmhi/method/   the pipeline (importable package)
     scripts/           build_checkpoint / evaluate / reproduce_table / benchmark
-    configs/           build parameters of the released runs (see configs/README.md)
+    configs/           configs of the evaluation campaign (see configs/README.md)
     data/processed/    10 of 12 paper domains in git; the other 2 ship in the
                        DUA release zip (see above)
     tests/             smoke, config, and data sanity tests

@@ -160,9 +160,10 @@ claims must not be conflated:
 For numbers that line up with the paper's tables on any machine, use the
 released checkpoints (Level 2), or rebuild on x86-64 Linux.
 
-To target a specific reported cell, take its hyperparameters from
-`configs/<domain>_seed<N>.json` (see `configs/README.md`) and pass them to
-`build_checkpoint.py` (they map 1:1 to CLI flags). The two DUA-gated
+To target a specific reported cell, take its hyperparameters from the run's
+own `config.json` inside the release zip (see `configs/README.md`: the files
+under `configs/` follow an older schema, cover only 27 of the 36 release
+runs, and are not copies of the released `config.json`). The two DUA-gated
 domains (physionet2012, mimic) are covered in `data/DATA.md`.
 
 ## Level 2 — released checkpoints + baselines
@@ -170,11 +171,14 @@ domains (physionet2012, mimic) are covered in `data/DATA.md`.
 - **Checkpoints.** The released "Ours" checkpoints for the 12 paper-table
   domains (36 runs: 12 domains x seeds {7, 42, 123}) are distributed as a
   release archive (`dmhi-checkpoints-v0.3.0.zip`, see GitHub *Releases*).
-  They were rebuilt with the training-free `build()` of this release on the
+  They were rebuilt with the training-free `build()` on the
   x86-64 server and contain no learned weights; the previous archive
   (`v0.2.0`) was produced by the retired training branch and is superseded.
-  The zip stores the run directories flat (`<domain>_seed<N>/`) together
-  with a `README.md`, so unpack it into `checkpoints/dmhi/`:
+  The archive was built by the first training-free build pipeline, before
+  landmark metadata was added to `config.json` (hence the caveat below).
+  The zip stores the run directories flat (`<domain>_seed<N>/`), each with
+  `checkpoint.pkl`, `config.json` and `metrics.json` (no top-level README),
+  so unpack it into `checkpoints/dmhi/`:
 
   ```bash
   mkdir -p checkpoints/dmhi
@@ -193,12 +197,24 @@ domains (physionet2012, mimic) are covered in `data/DATA.md`.
   (`--deterministic` pins the BLAS thread count and the hash seed; it is an
   optional strictness flag, not needed for exact reproduction.) Each run
   directory carries the `config.json` written when the checkpoint was
-  constructed (hyperparameters exact; see `configs/README.md` for the
-  reconstruction caveat on non-primary domains) and a `metrics.json` sidecar
+  constructed and a `metrics.json` sidecar
   computed at the paper protocol (rho=0.9) on x86-64; the reference value
   for gas_home seed 7 is `MAE=0.051789  MSE=0.020789  RMSE=0.144185
   MD=0.198525`, matching the paper's reported gas_home cell
   (0.051 / 0.020 / 0.143 / 0.197) at the table's three decimals.
+  Two caveats on the archived `config.json`, so it is not misread:
+  (1) its `missing_rate` is the build-time default `0.7`, not the paper
+  protocol; the protocol is `rho=0.9` as recorded in `metrics.json` and
+  passed via `--rate 0.9` above. (2) It records `d`, `k`, `k_clle` and
+  `embed_epochs` exactly as built, but it was written before landmark
+  metadata was added to the config, so it has no `r_L`,
+  `landmark_scheme` or `landmark_seed` field. The deployed values are
+  `r_L = 0.30` (stored in the pickled imputer) and the legacy `stratified`
+  selector (the landmark index set stored in every one of the 36 runs equals
+  the `stratified` output for its sequence length). Rebuilding a table cell
+  therefore requires `--landmark_scheme stratified --r_L 0.30` in addition
+  to the recorded `d`, `k` and `k_clle`; a default rebuild uses Eq. (7)
+  sampling and does not reproduce the table (see the status note at the top).
   Evaluating a run overwrites its `metrics.json` with the values computed
   on your machine (on arm64 they differ in the third decimal, see the
   platform note); unpack the zip again to restore the x86-64 sidecars.
