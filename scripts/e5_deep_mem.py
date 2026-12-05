@@ -4,7 +4,7 @@ baselines (ImputeFormer, CSDI) on the x86-64 server, plus a torch-free DMHI
 reference row — gas_home, seed 7, block-20, rate 0.9, CPU only.
 
 Why this script exists: runs/e5_edge (Pi + server) measured DMHI/Linear/Mean
-only; the reviewers' Table VI asks for deep-baseline peak memory alongside
+only; the reviewers' Table XI asks for deep-baseline peak memory alongside
 DMHI. Deep baselines are trained here with the exact Table II protocol
 (architecture, epochs, batch size, lr, nsample) via the same adapters the
 paper runners use (run_imputeformer.py / run_csdi.py + csdi_physio_dataset).

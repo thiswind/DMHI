@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""E5 (server side): peak-RSS + inference latency for Table VI (R1-4/R2-7/8).
+"""E5 (server side): peak-RSS + inference latency for Table XI (R1-4/R2-7/8).
 
 Measures per-method peak memory (getrusage maxrss of the worker process)
-and per-sample inference time on CPU, matching the Table VI protocol
+and per-sample inference time on CPU, matching the Table XI protocol
 (rho=0.9, block=20). Methods: DMHI (closed-form), linear interp, mean.
 Deep baselines (CSDI/ImputeFormer) are measured on the Raspberry Pi with
 inference-only checkpoints; on the shared server their training-free

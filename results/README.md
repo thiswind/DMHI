@@ -86,7 +86,7 @@ SIMD reduction order; see REPRODUCE.md). Verified on this repository:
   cell's gap to the runner-up method is more than 10x the drift; the
   smallest ratio over the 48 cells is 18.6x for this archive).
 
-## Table IV — inference speed
+## Table XI — inference speed
 
 | method | ms / sample | device | source |
 |---|---|---|---|

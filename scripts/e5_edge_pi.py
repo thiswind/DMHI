@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""E5 (Raspberry Pi side): latency / peak RSS / energy estimate for Table VI.
+"""E5 (Raspberry Pi side): latency / peak RSS / energy estimate for Table IX.
 
 Device: Raspberry Pi 3 Model B+ (4x Cortex-A53 @1.4GHz, 905MB RAM, Debian 13
-trixie aarch64). Companions to `e5_edge_server.py` (same Table VI protocol:
+trixie aarch64). Companions to `e5_edge_server.py` (same Table IX protocol:
 rho=0.9, block=20, per-sample CPU inference).
 
 Methods: DMHI (closed-form, torch-free build+impute via T4 lazy import),

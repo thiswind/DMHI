@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CPU inference-speed benchmark reproducing Table IV (Exp-4).
+"""CPU inference-speed benchmark reproducing the Table XI DMHI/CSDI latency rows.
 
 Times DMHI per-sample inference on released checkpoints against classical
 baselines on identical data and masks, and prints the paper's reference
@@ -11,7 +11,7 @@ Usage:
     python scripts/benchmark_speed.py --domain gas_home    # one domain
     python scripts/benchmark_speed.py --n 30               # sample count
 
-Paper Table IV (Apple M4, CPU): DMHI 5.8 ms vs CSDI 4900.6 ms (~840x).
+Paper Table XI (Apple M4, CPU): DMHI 5.8 ms vs CSDI 4900.6 ms (~840x).
 """
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def discover_runs(domain=None):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="CPU inference-speed benchmark (paper Table IV)")
+        description="CPU inference-speed benchmark (paper Table XI)")
     ap.add_argument("--domain", default=None, help="restrict to one domain")
     ap.add_argument("--n", type=int, default=30, help="number of test samples")
     ap.add_argument("--rate", type=float, default=0.9)
@@ -109,7 +109,7 @@ def main():
         sys.exit("no runnable <domain>_seed<*> checkpoints with local data found; "
                  "unpack the release archive under checkpoints/dmhi/ first")
 
-    print("CPU inference-speed benchmark (paper Table IV, Exp-4)")
+    print("CPU inference-speed benchmark (paper Table XI)")
     print(f"config: rho={args.rate}  L={args.block}  mask_seed=seed+2  "
           f"n_samples={args.n}  device=CPU  threads={os.environ['OMP_NUM_THREADS']}")
     print(f"domains: {len(runs)} (auto-discovered)\n")
@@ -139,7 +139,7 @@ def main():
             "mean_ms": round(ms_mean, 3)}
 
     print(f"\nworst-domain DMHI latency: {worst:.2f} ms/sample on CPU")
-    print("\n--- paper reference (Table IV, Apple M4) ---")
+    print("\n--- paper reference (Table XI, Apple M4) ---")
     print(f"  DMHI (deployed form)     {PAPER['DMHI_ms']:9.1f} ms/sample   CPU")
     print(f"  CSDI                     {PAPER['CSDI_cpu_ms']:9.1f} ms/sample   CPU  "
           f"({PAPER['CSDI_cpu_ms'] / PAPER['DMHI_ms']:.0f}x DMHI)")
