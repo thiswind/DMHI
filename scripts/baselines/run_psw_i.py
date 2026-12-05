@@ -2,7 +2,8 @@
 """
 PSW-I baseline runner.
 
-PSW-I = Proximal Spectrum Wasserstein Imputation (ICLR 2025).
+PSW-I = PSW for Imputation, PSW being the Proximal Spectrum Wasserstein
+discrepancy (ICLR 2025).
 Uses OTImputationIni class extracted from psw_i_official/benchmark.py.
 
 The core script benchmark_sinkhornfft_val.py is missing from the repo; we

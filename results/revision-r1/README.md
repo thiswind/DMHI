@@ -21,6 +21,10 @@ stated in `results/README.md`.
 3-seed means; MD = manifold deviation (Eq. 39 of the revised manuscript:
 mean distance to the k=5 nearest reference states), one shared
 definition for all methods, computed by `scripts/e3_md_recompute.py`.
+The reference set pools the ground-truth states of ALL time steps of
+the test split (held-out steps included), shared by every method and
+subsampled to a fixed cap with a fixed seed when large; it is not
+restricted to steps whose entries were observed.
 
 Note: the DMHI MD column below is the recomputed value under this
 definition and is the value printed by `scripts/reproduce_table.py`;

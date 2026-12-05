@@ -37,6 +37,15 @@ gate consistency fix relative to the original submission).
 
 Notes:
 
+- MD definition (as implemented, `dmhi.utils.eval_protocol`): for each time
+  step containing held-out entries, the mean Euclidean distance from the
+  reconstructed state to its 5 nearest neighbours in the reference set,
+  averaged over those steps. The reference set is the pool of ground-truth
+  states of all time steps of the test split — including the held-out
+  steps — shared by every method and subsampled to a fixed cap with a
+  fixed seed when large. It is not restricted to steps whose entries were
+  observed (on the three DUA/naturally-sparse domains no step is fully
+  observed, so such a restriction would leave an empty set there).
 - `mimic` and `physionet2012` are DUA-gated domains: their raw arrays are
   **not** in this repository and their table cells require reprocessing
   from credentialed sources (`data/DATA.md`). The release zip does include
@@ -49,10 +58,11 @@ Notes:
   scipy 1.16.3 / scikit-learn 1.9.0.
 - On Apple Silicon (arm64), the majority of the 48 table cells match
   exactly; the rest can differ by up to 0.003 absolute (up to 3 in the
-  third decimal; measured 14 of 48 cells for this archive on an M4 under
-  numpy 2.5.5 / scipy 1.16.3, and 15 of 48 for the v0.2.0 archive under
-  numpy 2.2.6 / scipy 1.16.1 and numpy 2.5.5 / scipy 1.18.1 alike; the
-  count tracks the BLAS/LAPACK build, not the package versions).
+  third decimal; measured 15 of 48 cells for this archive on an M4 under
+  numpy 2.5.5 / scipy 1.16.3 / scikit-learn 1.9.0, and 15 of 48 for the
+  v0.2.0 archive under numpy 2.2.6 / scipy 1.16.1 and numpy 2.5.5 /
+  scipy 1.18.1 alike; the count tracks the BLAS/LAPACK build, not the
+  package versions).
   No bold/underline ranking or paper conclusion changes. A representative
   subset also runs on numpy 1.26.4 without torch installed (same arm64
   tolerances).
@@ -70,7 +80,7 @@ SIMD reduction order; see REPRODUCE.md). Verified on this repository:
   stack (`scipy 1.16.3 / scikit-learn 1.9.0`) reproduces the repository
   value exactly;
 - across x86-64 environments the numbers are bit-identical; on arm64 the
-  largest observed residual is 2.6e-3 for this archive (2.7e-3 for the
+  largest observed residual is 3.0e-3 for this archive (2.7e-3 for the
   v0.2.0 archive), which can shift a printed cell by up
   to 3 in the third decimal but never changes any ranking (each affected
   cell's gap to the runner-up method is more than 10x the drift; the
@@ -80,8 +90,8 @@ SIMD reduction order; see REPRODUCE.md). Verified on this repository:
 
 | method | ms / sample | device | source |
 |---|---|---|---|
-| DMHI (deployed form) | 5.8 | CPU (Apple M4) | paper, measured |
-| CSDI | 4900.6 | CPU (Apple M4) | paper, measured |
+| DMHI (deployed form) | 5.8 | CPU (Apple M4) | paper; no raw measurement file archived |
+| CSDI | 4900.6 | CPU (Apple M4) | paper; no raw measurement file archived |
 | CSDI | 823.9 | GPU | training-time ledger |
 | BRITS | 2.8 | GPU | training-time ledger |
 

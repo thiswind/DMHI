@@ -76,11 +76,13 @@ def trajectory_error(X_hat: np.ndarray, X_true: np.ndarray, eval_mask: np.ndarra
 
 def manifold_deviation(X_hat: np.ndarray, X_true: np.ndarray,
                        eval_mask: np.ndarray, k: int = 5):
-    """MD: mean k-NN distance of the imputed time steps to the manifold (eq 9).
+    """MD: mean k-NN distance of the imputed time steps to the reference set.
 
     See :func:`dmhi.utils.eval_protocol.manifold_deviation`; the query set is
-    restricted to the time steps that actually contain held-out entries, and
-    the distance is taken over channels observed in the split.
+    restricted to the time steps that actually contain held-out entries, the
+    reference set pools the ground-truth states of all test time steps
+    (shared by every method), and the distance is taken over channels
+    observed in the split.
     """
     return _manifold_deviation(X_hat, X_true, eval_mask, k=k)
 

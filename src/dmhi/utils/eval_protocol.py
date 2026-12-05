@@ -4,8 +4,9 @@ Every reported number in the paper carves evaluation masks from the same
 implementation of block missingness with the same seeds, so that each method
 imputes byte-identical holes:
 
-* protocol: rho = 0.9 held-out blocks of length L = 20 (nine domains) or the
-  L grid {10, 20, 30, 40} (three primary domains);
+* protocol: rho = 0.9 held-out blocks of length L = 20 (all 36 released
+  runs; the earlier L grid {10, 20, 30, 40} on three primary domains is
+  retired);
 * mask seed convention: mask_seed = run_seed + 2;
 * seeds {7, 42, 123}; metrics MAE / MSE / RMSE / MD on held-out entries only.
 
@@ -13,12 +14,16 @@ The mask is realized as non-overlapping runs, so the held-out fraction equals
 the nominal ``rate`` exactly: exactly ``round(n_obs * rate)`` observed entries
 are hidden per (sample, channel) and ``n_eval`` does not drift with the seed.
 
-Manifold deviation (eq. 9) is implemented here as
+Manifold deviation (Eq. 39 of the revised manuscript) is implemented here as
 :func:`manifold_deviation_rows`: the mean distance from each *imputed* time step
-to its k nearest neighbours on the reference manifold, where the query set is
-restricted to the time steps that were actually held out. Reported MD in the
-paper is the mean over those rows (``md_mean``); the 90th percentile
-(``md_p90``) is reported alongside for tail sensitivity.
+to its k nearest neighbours in the reference set, where the query set is
+restricted to the time steps that were actually held out. The reference set is
+the pool of ground-truth states of ALL time steps of the test split (including
+the held-out steps), shared by every method and subsampled to a fixed cap with
+a fixed seed when large; note that it is therefore NOT restricted to steps
+whose entries were observed. Reported MD in the paper is the mean over those
+rows (``md_mean``); the 90th percentile (``md_p90``) is reported alongside
+for tail sensitivity.
 """
 from __future__ import annotations
 
@@ -96,14 +101,16 @@ def observed_dims(M_orig: np.ndarray) -> np.ndarray:
 def manifold_deviation_rows(X_hat: np.ndarray, X_true: np.ndarray,
                             row_mask: np.ndarray, k: int = 5,
                             obs_dims: np.ndarray | None = None):
-    """MD (eq. 9): nearest-neighbour distance of imputed rows to the manifold.
+    """MD (Eq. 39): nearest-neighbour distance of imputed rows to the reference set.
 
     ``row_mask`` selects the query time steps -- the paper restricts this to
     the steps that contain held-out entries (``eval_mask.any(axis=2)``).
     ``obs_dims`` restricts the distance to channels observed in the split.
 
-    The reference manifold is capped at ``MD_REF_CAP`` points drawn with a
-    fixed seed, which keeps the k-NN fit tractable on the largest dataset.
+    The reference set is the pool of ground-truth states of all test time
+    steps (held-out steps included), shared by every method; it is capped at
+    ``MD_REF_CAP`` points drawn with a fixed seed, which keeps the k-NN fit
+    tractable on the largest dataset.
 
     Returns ``(md_mean, md_p90)``.
     """
@@ -132,7 +139,7 @@ def manifold_deviation_rows(X_hat: np.ndarray, X_true: np.ndarray,
 def manifold_deviation(X_hat: np.ndarray, X_true: np.ndarray,
                        eval_mask: np.ndarray, k: int = 5,
                        obs_dims: np.ndarray | None = None):
-    """MD with the query set derived from ``eval_mask`` (paper eq. 9).
+    """MD with the query set derived from ``eval_mask`` (paper Eq. 39).
 
     Thin wrapper around :func:`manifold_deviation_rows` that also drops query
     rows whose imputed values are not finite.
