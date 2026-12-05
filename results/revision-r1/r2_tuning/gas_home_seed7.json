@@ -1,0 +1,55 @@
+{
+ "dataset": "gas_home",
+ "seed": 7,
+ "d": 8,
+ "grid": {
+  "embed_epochs": [
+   100,
+   200,
+   400
+  ],
+  "landmark_fraction": [
+   0.3,
+   0.4
+  ]
+ },
+ "val_mask_seed": 10,
+ "results": [
+  {
+   "embed_epochs": 100,
+   "r_L": 0.3,
+   "val_MAE": 0.163599
+  },
+  {
+   "embed_epochs": 100,
+   "r_L": 0.4,
+   "val_MAE": 0.132823
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.3,
+   "val_MAE": 0.170083
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.4,
+   "val_MAE": 0.136756
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.3,
+   "val_MAE": 0.169652
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.4,
+   "val_MAE": 0.147703
+  }
+ ],
+ "selected": {
+  "embed_epochs": 100,
+  "r_L": 0.4,
+  "val_MAE": 0.132823
+ },
+ "protocol": "validation split only; test set untouched"
+}

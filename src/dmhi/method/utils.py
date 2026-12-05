@@ -11,17 +11,23 @@ from scipy.sparse import csr_matrix
 # ---------------------------------------------------------------------------
 
 def time_stratified_landmarks(T: int, r_L: float = 0.30,
-                              scheme: str = "stratified",
-                              seed: int = 0) -> np.ndarray:
+                              scheme: str = "reliability",
+                              seed: int = 0,
+                              M: np.ndarray | None = None,
+                              epsilon: float = 1e-6) -> np.ndarray:
     """Return sorted landmark time indices under the requested selection scheme.
 
-    Guarantees coverage: divides [0, T) into ceil(r_L * T) equal-width bins
-    and draws one index uniformly per bin. Endpoints 0 and T-1 are always
-    included to anchor the chart.
+    The default "reliability" scheme uses row means r of the supplied mask,
+    p = maximum(r, epsilon) / sum(maximum(r, epsilon)), and samples without
+    replacement. Endpoints are not forced. epsilon=1e-6 is an implementation
+    numerical setting, not an experimentally validated paper hyperparameter.
+    An all-zero mask gives uniform probabilities.
+
+    The three legacy schemes below retain their endpoint anchoring:
 
     Schemes (E4c landmark-selection ablation, answers reviewer R1-3's
     "sensitivity to different landmark selections" literally):
-      * "stratified" (default, deployed): median index of each bin —
+      * "stratified" (legacy deployed): median index of each bin —
         deterministic, a pure function of the input length.
       * "uniform": evenly spaced indices 0, T-1 plus interior points at
         fixed stride — deterministic as well, differs from stratified by
@@ -34,13 +40,32 @@ def time_stratified_landmarks(T: int, r_L: float = 0.30,
         T: number of time steps.
         r_L: fraction of time steps to use as landmarks (default 0.30, the
             deployed paper configuration).
-        scheme: "stratified" | "uniform" | "random".
-        seed: RNG seed for the "random" scheme (ignored otherwise).
+        scheme: "reliability" | "stratified" | "uniform" | "random".
+        seed: RNG seed for "reliability" and "random".
+        M: (T, D) binary observed mask, required for "reliability".
+        epsilon: positive finite reliability floor (default 1e-6).
 
     Returns:
         Sorted 1-D int array of length n_L = max(2, ceil(r_L * T)).
     """
+    if T < 2 or not np.isfinite(r_L) or not 0 < r_L <= 1:
+        raise ValueError("landmarks require T >= 2 and 0 < r_L <= 1")
+    if scheme not in ("reliability", "stratified", "uniform", "random"):
+        raise ValueError(f"Unknown landmark scheme: {scheme!r}")
+    if not np.isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("landmark epsilon must be positive and finite")
+    if not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("landmark seed must be a non-negative integer")
     n_L = max(2, int(np.ceil(r_L * T)))
+    if scheme == "reliability":
+        mask = np.asarray(M)
+        if mask.ndim != 2 or mask.shape[0] != T or mask.shape[1] == 0:
+            raise ValueError("reliability landmarks require M with shape (T, D), D > 0")
+        if not np.all((mask == 0) | (mask == 1)):
+            raise ValueError("M must be a binary observed mask")
+        weights = np.maximum(mask.mean(axis=1, dtype=np.float64), epsilon)
+        p = weights / weights.sum()
+        return np.sort(np.random.default_rng(seed).choice(T, n_L, replace=False, p=p))
     bins = np.array_split(np.arange(T), n_L)
     if scheme == "uniform":
         # fixed stride over [0, T): covers the same n_L budget with a

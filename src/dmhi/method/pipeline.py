@@ -71,7 +71,7 @@ class RiemannianImputer:
         d_pca: int | None = None,
         hold_blend_alpha: float = 0.0,
         r_L: float = 0.30,
-        landmark_scheme: str = "stratified",
+        landmark_scheme: str = "reliability",
         landmark_seed: int = 0,
         lambda_I: float = 0.01,
         lambda_norm: float = 0.1,
@@ -161,6 +161,7 @@ class RiemannianImputer:
         # value are interchangeable.
         stage2_method: str = "mhb",
         mhb_params: dict | None = None,
+        landmark_epsilon: float = 1e-6,
     ):
         self.d = d
         self.k = k
@@ -169,13 +170,21 @@ class RiemannianImputer:
         self.d_pca = d_pca
         self.hold_blend_alpha = float(hold_blend_alpha)
         self.r_L = r_L
-        # E4c landmark-selection study (reviewer R1-3); fail fast on typos.
-        if str(landmark_scheme).lower() not in ("stratified", "uniform", "random"):
+        landmark_scheme = str(landmark_scheme).lower()
+        if landmark_scheme not in ("reliability", "stratified", "uniform", "random"):
             raise NotImplementedError(
-                f"landmark_scheme must be stratified|uniform|random, "
+                f"landmark_scheme must be reliability|stratified|uniform|random, "
                 f"got {landmark_scheme!r}")
+        if not np.isfinite(r_L) or not 0 < r_L <= 1:
+            raise ValueError("r_L must satisfy 0 < r_L <= 1")
+        if not isinstance(landmark_seed, (int, np.integer)) or landmark_seed < 0:
+            raise ValueError("landmark_seed must be a non-negative integer")
+        if not np.isfinite(landmark_epsilon) or landmark_epsilon <= 0:
+            raise ValueError("landmark_epsilon must be positive and finite")
         self.landmark_scheme = landmark_scheme
-        self.landmark_seed = landmark_seed
+        self.landmark_seed = int(landmark_seed)
+        self.landmark_epsilon = float(landmark_epsilon)
+        self.landmark_metadata_complete = True
         self.lambda_I = lambda_I
         self.lambda_norm = lambda_norm
         self.embed_epochs = embed_epochs
@@ -354,6 +363,7 @@ class RiemannianImputer:
                 r_L=self.r_L,
                 landmark_scheme=self.landmark_scheme,
                 landmark_seed=self.landmark_seed,
+                landmark_epsilon=self.landmark_epsilon,
                 lambda_I=lambda_I_eff,
                 lambda_norm=self.lambda_norm,
                 max_epochs=self.embed_epochs,
@@ -969,9 +979,15 @@ class RiemannianImputer:
             obj.karcher_blend_lambda = 1.0
         if not hasattr(obj, "karcher_metric_mode"):
             obj.karcher_metric_mode = "identity"
-        # Backfill for pickles saved before the E4c landmark-scheme study:
-        # the released v0.3.0 checkpoints were all built with the deployed
-        # stratified selector, so 'stratified' / seed 0 is the factual value.
+        # Compatibility defaults are not evidence of the sampling provenance.
+        fields = ("landmark_scheme", "landmark_seed", "landmark_epsilon")
+        complete = all(hasattr(obj, field) for field in fields)
+        obj.landmark_metadata_complete = (
+            getattr(obj, "landmark_metadata_complete", complete) and complete)
+        if getattr(obj, "landmark_scheme", None) == "reliability" and not complete:
+            raise ValueError("Reliability checkpoint lacks recorded landmark seed/epsilon")
+        if not hasattr(obj, "landmark_epsilon"):
+            obj.landmark_epsilon = 1e-6  # unused by the legacy selectors
         if not hasattr(obj, "landmark_scheme"):
             obj.landmark_scheme = "stratified"
         if not hasattr(obj, "landmark_seed"):

@@ -1,0 +1,55 @@
+{
+ "dataset": "air_quality_italy",
+ "seed": 7,
+ "d": 8,
+ "grid": {
+  "embed_epochs": [
+   100,
+   200,
+   400
+  ],
+  "landmark_fraction": [
+   0.3,
+   0.4
+  ]
+ },
+ "val_mask_seed": 10,
+ "results": [
+  {
+   "embed_epochs": 100,
+   "r_L": 0.3,
+   "val_MAE": 0.223869
+  },
+  {
+   "embed_epochs": 100,
+   "r_L": 0.4,
+   "val_MAE": 0.215008
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.3,
+   "val_MAE": 0.277902
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.4,
+   "val_MAE": 0.25666
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.3,
+   "val_MAE": 0.279114
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.4,
+   "val_MAE": 0.256661
+  }
+ ],
+ "selected": {
+  "embed_epochs": 100,
+  "r_L": 0.4,
+  "val_MAE": 0.215008
+ },
+ "protocol": "validation split only; test set untouched"
+}

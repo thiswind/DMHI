@@ -1,0 +1,55 @@
+{
+ "dataset": "mocap_karate",
+ "seed": 7,
+ "d": 12,
+ "grid": {
+  "embed_epochs": [
+   100,
+   200,
+   400
+  ],
+  "landmark_fraction": [
+   0.3,
+   0.4
+  ]
+ },
+ "val_mask_seed": 10,
+ "results": [
+  {
+   "embed_epochs": 100,
+   "r_L": 0.3,
+   "val_MAE": 0.139959
+  },
+  {
+   "embed_epochs": 100,
+   "r_L": 0.4,
+   "val_MAE": 0.088133
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.3,
+   "val_MAE": 0.143092
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.4,
+   "val_MAE": 0.087775
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.3,
+   "val_MAE": 0.156056
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.4,
+   "val_MAE": 0.093268
+  }
+ ],
+ "selected": {
+  "embed_epochs": 200,
+  "r_L": 0.4,
+  "val_MAE": 0.087775
+ },
+ "protocol": "validation split only; test set untouched"
+}

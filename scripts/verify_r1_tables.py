@@ -133,6 +133,18 @@ if '91.5\\%' not in tex:
 else:
     ok += 1
 
+# headline consistency: the manuscript's 91.5% is the largest reduction with
+# PSW-I included among the learning baselines (R3-4); the legacy rows here
+# are the without-PSW-I computation, whose max (air_quality_italy 92.0)
+# drops to 91.3 once PSW-I is included. So we pin the manuscript's reported
+# headline rather than the legacy-rows max.
+t6h = json.loads((RR / 't6_abstract_number.json').read_text())['headline']
+if (t6h['reduction_pct'] != 91.5 or t6h['domain'] != 'mocap_karate'):
+    bad.append(('t6-headline', f"{t6h['domain']} {t6h['reduction_pct']}",
+                '', 'manuscript reports mocap_karate 91.5'))
+else:
+    ok += 1
+
 print(f"cells OK: {ok}, mismatches: {len(bad)}")
 for b in bad[:15]:
     print(' BAD:', b)

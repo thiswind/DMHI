@@ -1,0 +1,55 @@
+{
+ "dataset": "delta_robot",
+ "seed": 7,
+ "d": 4,
+ "grid": {
+  "embed_epochs": [
+   100,
+   200,
+   400
+  ],
+  "landmark_fraction": [
+   0.3,
+   0.4
+  ]
+ },
+ "val_mask_seed": 10,
+ "results": [
+  {
+   "embed_epochs": 100,
+   "r_L": 0.3,
+   "val_MAE": 0.278442
+  },
+  {
+   "embed_epochs": 100,
+   "r_L": 0.4,
+   "val_MAE": 0.246973
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.3,
+   "val_MAE": 0.286292
+  },
+  {
+   "embed_epochs": 200,
+   "r_L": 0.4,
+   "val_MAE": 0.248317
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.3,
+   "val_MAE": 0.288631
+  },
+  {
+   "embed_epochs": 400,
+   "r_L": 0.4,
+   "val_MAE": 0.260904
+  }
+ ],
+ "selected": {
+  "embed_epochs": 100,
+  "r_L": 0.4,
+  "val_MAE": 0.246973
+ },
+ "protocol": "validation split only; test set untouched"
+}

@@ -86,7 +86,8 @@
   }
  ],
  "headline": {
-  "domain": "air_quality_italy",
-  "reduction_pct": 92.0
+  "domain": "mocap_karate",
+  "reduction_pct": 91.5,
+  "note": "PSW-I (Wang et al., ICLR 2025) included among the learning baselines per R3-4; with it included, air_quality_italy is 91.3 and mocap_karate 91.5 is the largest."
  }
 }

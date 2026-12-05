@@ -9,9 +9,11 @@ manifold pipeline: embed → intrinsic compute → inverse project. There is
 no training phase and no learned weights. `build()` constructs the Stage I
 manifold chart by deterministic spectral decomposition plus a
 fixed-schedule landmark refinement (fixed iteration count, no validation
-early-stopping); Stage II solves the graph-Tikhonov system in closed form;
-inference runs on NumPy/SciPy/scikit-learn alone (no torch). Entry
-point: `dmhi.method.pipeline.RiemannianImputer`.
+early-stopping); landmark selection defaults to the Eq. (7)
+reliability-weighted sampling of the manuscript (seed recorded in the
+config, sampling without replacement). Stage II solves the graph-Tikhonov
+system in closed form; inference runs on NumPy/SciPy/scikit-learn alone
+(no torch). Entry point: `dmhi.method.pipeline.RiemannianImputer`.
 
 ## Requirements
 

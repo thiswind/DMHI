@@ -65,12 +65,14 @@ def parse_args():
     p.add_argument("--k", type=int, default=10)
     p.add_argument("--k_clle", type=int, default=9)
     p.add_argument("--r_L", type=float, default=0.30)
-    p.add_argument("--landmark_scheme", default="stratified",
-                   choices=["stratified", "uniform", "random"],
-                   help="landmark selection scheme (E4c sensitivity study; "
-                        "stratified is the deployed default)")
+    p.add_argument("--landmark_scheme", default="reliability",
+                   choices=["reliability", "stratified", "uniform", "random"],
+                   help="reliability-weighted sampling by default; legacy schemes "
+                        "remain available for historical results")
     p.add_argument("--landmark_seed", type=int, default=0,
-                   help="RNG seed for landmark_scheme=random (ignored otherwise)")
+                   help="RNG seed for reliability/random (recorded separately from --seed)")
+    p.add_argument("--landmark_epsilon", type=float, default=1e-6,
+                   help="positive reliability floor; implementation numerical setting")
     # The following options configured the retired Stage II training loop.
     # They are DEPRECATED: still accepted on the command line so that older
     # sweep scripts keep running, but ignored by build() and not recorded in
@@ -138,6 +140,7 @@ def main():
         r_L=args.r_L,
         landmark_scheme=args.landmark_scheme,
         landmark_seed=args.landmark_seed,
+        landmark_epsilon=args.landmark_epsilon,
         embed_epochs=args.embed_epochs,
         stage2_method=args.stage2_method,
         mhb_params={"mode": "soft", "spline_gamma": args.spline_gamma,
@@ -165,7 +168,9 @@ def main():
         "k_clle": args.k_clle,
         "r_L": args.r_L,
         "landmark_scheme": args.landmark_scheme,
-        "landmark_seed": (args.landmark_seed if args.landmark_scheme == "random" else None),
+        "landmark_seed": args.landmark_seed,
+        "landmark_epsilon": args.landmark_epsilon,
+        "landmark_metadata_complete": imputer.landmark_metadata_complete,
         "embed_epochs": args.embed_epochs,
         "stage2_method": args.stage2_method,
         "spline_gamma": args.spline_gamma,
@@ -184,6 +189,10 @@ def main():
 
     print(f"[build] done. run_id={run_id}  build_min={build_min:.1f}")
     print(str(out_dir))
+    if args.landmark_scheme == "reliability":
+        print("[build] NOTE: reliability sampling has not been validated to "
+              "reproduce manuscript tables; epsilon is an implementation "
+              "numerical setting. See REPRODUCE.md.")
     if platform.machine() not in ("x86_64", "AMD64", "i386", "i686"):
         print(
             f"[build] NOTE: checkpoint built on {platform.system()}/"

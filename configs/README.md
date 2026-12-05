@@ -9,6 +9,13 @@ cover the release checkpoints and the broader evaluation campaign (ablations
 and scale studies, see `data/DATA.md`). A run's `config.json` is the
 authoritative record of its build parameters.
 
+New builds default to `reliability` sampling and record `landmark_scheme`,
+`landmark_seed` (default 0), and `landmark_epsilon` (default 1e-6, an
+implementation numerical setting). Historical JSON files are retained unchanged;
+missing fields do not imply the new scheme. Pass `--landmark_scheme stratified`
+explicitly when rebuilding the historical stratified runs. Reliability sampling
+has not yet been validated against the manuscript tables (see `../REPRODUCE.md`).
+
 ## Schema
 
 | key | meaning |

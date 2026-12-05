@@ -2,10 +2,79 @@
 
 Three levels, increasing in data requirements.
 
-> **Which level reproduces the paper's table numbers?** Level 2 (released
-> checkpoints + evaluate). Level 1 rebuilding is a sanity check whose
-> numbers can shift with your CPU architecture; see the platform note
-> below before comparing anything against the tables.
+**Sampling implementation update (2026-12-05).** New builds default to
+`--landmark_scheme reliability --landmark_seed 0 --landmark_epsilon 1e-6`.
+The supplied observed mask's row means define reliability; probabilities are
+proportional to reliability floored at epsilon. Sampling is without replacement,
+indices are sorted, and endpoints are not forced. An all-zero mask gives uniform
+probabilities. Epsilon is an implementation numerical setting. The landmark seed
+is independent of `--seed`; both it and epsilon are recorded in config.json and
+the checkpoint. **This new path has not been validated to reproduce the manuscript
+tables.** The historical results and platform checks below use the legacy
+`stratified` scheme; they are not evidence for reliability sampling.
+
+**Reliability-sweep status (2026-12-05, revised).** The first sweep compared
+against `checkpoints/dmhi/*/metrics.json`, which is NOT the paper-table
+baseline: 45 of 50 legacy checkpoints embed the retired SPDMetricNet (learned
+weights, not loadable by the training-free release), and their recorded
+config.json values disagree with the actual embedder parameters for several
+domains (e.g. r_L 0.12 recorded as 0.3). The paper-table baseline is
+`runs/rebuild_r31/` (12 domains x 3 seeds, training-free, stratified).
+Against that true baseline, the reliability path (landmark_seed=0, r_L=0.3)
+is worse by >5% on 8 domains (up to +120% on breizh_rs), flat on
+physionet2012 (-3.8%) and nanodrone (+0.3%). Validation-set tuning
+(`scripts/tune_r2_validation.py`, val-mask seed+3, pre-registered grid,
+test untouched) with r_L=0.4 improves mocap_karate from +82.9% to +37.6%
+but does not close the gap. Root cause: reference masks are fully observed
+(row means all 1.0), so Eq. (7) reduces to uniform sampling and loses the
+time-stratified coverage of the legacy scheme. Landmark-seed sensitivity at
+fixed settings is ±11% (val MAE 0.0952 ± 0.0107 over 8 seeds on mocap),
+so honest reporting requires multi-seed mean ± std; single-seed runs
+demonstrate determinism, not performance. Files:
+`results/revision-r1/r2_reliability_sweep.json`,
+`results/revision-r1/r2_tuning/`. These are diagnostics, not paper results.
+
+The legacy `stratified`, `uniform`, and `random` schemes remain available.
+Loading an old checkpoint with no landmark fields retains the legacy stratified
+compatibility default and marks `landmark_metadata_complete=False`; missing
+metadata does not establish sampling provenance. A checkpoint claiming
+`reliability` but missing its seed or epsilon is rejected. Historical config.json
+files lacking these fields likewise do not describe the new path: when rebuilding
+those runs, explicitly pass `--landmark_scheme stratified`. For a new-path sanity
+check, use `--landmark_scheme reliability` and a separate output directory.
+The pipeline still builds one reference chart from the top-five most-observed
+samples and passes their union mask to the embedder. Reliability is computed
+from that supplied reference mask; this update does not establish equivalence
+to constructing a separate chart from each sequence's own mask.
+
+## Frozen-manuscript reference path (experimental)
+
+`src/dmhi/method/manuscript.py` provides `impute_manuscript(X, M, settings)`
+for one sequence, independently of the historical reference-chart pipeline.
+It implements the computational equations with explicit numerical settings,
+fixed-budget projected optimization, and dense matrices. It is not a validated
+reproduction of the frozen manuscript's tables or runtime/complexity claims.
+Unsupported inputs fail explicitly; seeds are never retried to obtain success.
+
+Use `scripts/evaluate_manuscript.py --help` for the evaluation entry point.
+Supply an NPZ with explicitly named data and native-mask fields, an independent
+fixed NPY evaluation mask, and an output JSON path. Optional settings are a JSON
+object matching `ManuscriptSettings`; the report records settings, input hashes,
+software versions, per-window failures, and timings. Missing windows are never
+silently removed from a full-data score.
+
+The initial Gait check used the first three windows and an existing fixed mask.
+With reference defaults, all three were unsupported due to zero-degree landmark
+nodes. An explicit search-window change from 10 to 100 yielded two successful
+windows and one failure; this is not a full-data accuracy result. A local legacy
+Gait checkpoint failed to load because it contains retired learned-metric
+weights. These checks do not establish the provenance or validity of other
+checkpoints and do not substantiate any frozen-manuscript table.
+
+> **Historical table reproduction:** Level 2 describes the historical checkpoint
+> evaluation route, not verification of the new frozen-manuscript path. Checkpoint
+> compatibility and provenance must be checked before interpreting its results.
+> Level 1 rebuilding is a sanity check; see the platform note below.
 
 ## Level 0 — smoke test (no data, seconds)
 
@@ -33,7 +102,7 @@ applies the paper protocol (block missingness, length 20, deterministic):
 
 ```bash
 python scripts/build_checkpoint.py --dataset gas_home --seed 7 \
-    --out_dir checkpoints/local
+    --landmark_scheme stratified --out_dir checkpoints/local
 
 python scripts/evaluate.py --run_dir checkpoints/local/gas_home_seed7 \
     --block_size 20 --rate 0.9 --seed 7

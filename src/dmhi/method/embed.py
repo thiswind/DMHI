@@ -4,7 +4,7 @@ MaskedManifoldEmbedder fits a d-dimensional chart on a (T, D) time series
 with observed/missing mask M (1=observed). The chart is built via:
 
 1. PCA pre-projection (variance-threshold, NaN filled by column mean).
-2. Time-stratified landmark selection.
+2. Reliability-weighted landmark sampling with a fixed, recorded seed.
 3. Time-window mask-aware k-NN graph on landmarks.
 4. Laplacian Eigenmaps (LE) initialisation for landmark embeddings.
 5. Projected Nesterov descent on the landmark embedding with a fixed
@@ -14,7 +14,8 @@ with observed/missing mask M (1=observed). The chart is built via:
 Step 5 is a per-sequence deterministic solve of the Laplacian Eigenmaps
 objective: fixed initialisation (step 4), fixed iteration count and fixed
 step-size schedule, no validation data, no early stopping and no weights
-kept after the call. The output is a function of the input sequence alone;
+kept after the call. The output depends on the input sequence, mask and
+recorded configuration (including the landmark seed);
 nothing is learned from a training set and no trained parameter exists.
 The step-size rule is adapted from ZPGuiGroupWhu/sude sude_py/learning_s.py.
 """
@@ -202,7 +203,7 @@ class MaskedManifoldEmbedder:
         W_search: int = 5,
         k_clle: int = 9,
         r_L: float = 0.30,
-        landmark_scheme: str = "stratified",
+        landmark_scheme: str = "reliability",
         landmark_seed: int = 0,
         lambda_I: float = 0.01,
         lambda_norm: float = 0.1,
@@ -213,6 +214,7 @@ class MaskedManifoldEmbedder:
         d_pca: Optional[int] = None,
         hold_blend_alpha: float = 0.0,
         graph_alpha: float = 0.5,
+        landmark_epsilon: float = 1e-6,
     ):
         self.d = d
         # d_pca: PCA components for CLLE inverse quality.
@@ -224,10 +226,9 @@ class MaskedManifoldEmbedder:
         self.W_search = W_search
         self.k_clle = k_clle
         self.r_L = r_L
-        # E4c landmark-selection study (reviewer R1-3): "stratified" is the
-        # deployed default; "uniform"/"random" are ablation alternatives.
         self.landmark_scheme = landmark_scheme
         self.landmark_seed = landmark_seed
+        self.landmark_epsilon = landmark_epsilon
         self.lambda_I = lambda_I
         self.lambda_norm = lambda_norm
         self.max_epochs = max_epochs
@@ -261,7 +262,8 @@ class MaskedManifoldEmbedder:
         # --- Step 2: landmarks (must compute n_L before d to enforce d < n_L) ---
         id_L = time_stratified_landmarks(T, self.r_L,
                                          scheme=self.landmark_scheme,
-                                         seed=self.landmark_seed)
+                                         seed=self.landmark_seed,
+                                         M=M, epsilon=self.landmark_epsilon)
         n_L = len(id_L)
 
         # Need n_L ≥ d + 2 for LE to give d non-trivial eigenvectors:

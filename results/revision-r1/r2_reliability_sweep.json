@@ -1,0 +1,413 @@
+[
+ {
+  "dataset": "air_quality_italy",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.3775,
+  "MAE_reliability_mean": 0.2976,
+  "MAE_delta_rel": -0.2114,
+  "per_seed": {
+   "air_quality_italy_seed123": {
+    "MAE": [
+     0.377027,
+     0.297059
+    ],
+    "RMSE": [
+     0.636309,
+     0.482326
+    ]
+   },
+   "air_quality_italy_seed42": {
+    "MAE": [
+     0.377723,
+     0.298152
+    ],
+    "RMSE": [
+     0.637575,
+     0.4851
+    ]
+   },
+   "air_quality_italy_seed7": {
+    "MAE": [
+     0.377639,
+     0.297738
+    ],
+    "RMSE": [
+     0.638462,
+     0.483193
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "breizh_rs",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.3105,
+  "MAE_reliability_mean": 0.6825,
+  "MAE_delta_rel": 1.1982,
+  "per_seed": {
+   "breizh_rs_seed123": {
+    "MAE": [
+     0.310581,
+     0.681257
+    ],
+    "RMSE": [
+     0.5567,
+     1.105075
+    ]
+   },
+   "breizh_rs_seed42": {
+    "MAE": [
+     0.31035,
+     0.685042
+    ],
+    "RMSE": [
+     0.554067,
+     1.11453
+    ]
+   },
+   "breizh_rs_seed7": {
+    "MAE": [
+     0.310524,
+     0.681199
+    ],
+    "RMSE": [
+     0.553738,
+     1.105579
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "delta_robot",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.1978,
+  "MAE_reliability_mean": 0.2858,
+  "MAE_delta_rel": 0.4449,
+  "per_seed": {
+   "delta_robot_seed0": {
+    "MAE": [
+     0.198102,
+     0.285269
+    ],
+    "RMSE": [
+     0.535053,
+     0.786608
+    ]
+   },
+   "delta_robot_seed1": {
+    "MAE": [
+     0.198153,
+     0.286943
+    ],
+    "RMSE": [
+     0.537927,
+     0.792714
+    ]
+   },
+   "delta_robot_seed2": {
+    "MAE": [
+     0.19707,
+     0.285069
+    ],
+    "RMSE": [
+     0.528376,
+     0.788296
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "gait_uci",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.1504,
+  "MAE_reliability_mean": 0.1709,
+  "MAE_delta_rel": 0.1358,
+  "per_seed": {
+   "gait_uci_seed123": {
+    "MAE": [
+     0.150416,
+     0.171053
+    ],
+    "RMSE": [
+     0.212589,
+     0.25743
+    ]
+   },
+   "gait_uci_seed42": {
+    "MAE": [
+     0.150277,
+     0.171386
+    ],
+    "RMSE": [
+     0.212881,
+     0.256578
+    ]
+   },
+   "gait_uci_seed7": {
+    "MAE": [
+     0.150616,
+     0.170147
+    ],
+    "RMSE": [
+     0.213065,
+     0.255951
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "kuka",
+  "n_seeds": 1,
+  "MAE_legacy_mean": 0.1593,
+  "MAE_reliability_mean": 0.2193,
+  "MAE_delta_rel": 0.3769,
+  "per_seed": {
+   "kuka_seed42": {
+    "MAE": [
+     0.159271,
+     0.219293
+    ],
+    "RMSE": [
+     0.287744,
+     0.378475
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "mhealth",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.1972,
+  "MAE_reliability_mean": 0.2421,
+  "MAE_delta_rel": 0.228,
+  "per_seed": {
+   "mhealth_seed123": {
+    "MAE": [
+     0.197698,
+     0.241874
+    ],
+    "RMSE": [
+     0.608681,
+     0.642395
+    ]
+   },
+   "mhealth_seed42": {
+    "MAE": [
+     0.197298,
+     0.242272
+    ],
+    "RMSE": [
+     0.602457,
+     0.647173
+    ]
+   },
+   "mhealth_seed7": {
+    "MAE": [
+     0.196532,
+     0.242243
+    ],
+    "RMSE": [
+     0.600044,
+     0.648951
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "mimic",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.0947,
+  "MAE_reliability_mean": 0.1041,
+  "MAE_delta_rel": 0.0996,
+  "per_seed": {
+   "mimic_seed123": {
+    "MAE": [
+     0.094643,
+     0.103645
+    ],
+    "RMSE": [
+     0.316156,
+     0.263109
+    ]
+   },
+   "mimic_seed42": {
+    "MAE": [
+     0.09463,
+     0.104336
+    ],
+    "RMSE": [
+     0.315934,
+     0.263811
+    ]
+   },
+   "mimic_seed7": {
+    "MAE": [
+     0.094759,
+     0.104345
+    ],
+    "RMSE": [
+     0.317579,
+     0.264197
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "mocap_karate",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.0744,
+  "MAE_reliability_mean": 0.1369,
+  "MAE_delta_rel": 0.8406,
+  "per_seed": {
+   "mocap_karate_seed123": {
+    "MAE": [
+     0.074342,
+     0.136387
+    ],
+    "RMSE": [
+     0.160819,
+     0.311449
+    ]
+   },
+   "mocap_karate_seed42": {
+    "MAE": [
+     0.074575,
+     0.138745
+    ],
+    "RMSE": [
+     0.161068,
+     0.317872
+    ]
+   },
+   "mocap_karate_seed7": {
+    "MAE": [
+     0.074195,
+     0.135531
+    ],
+    "RMSE": [
+     0.160015,
+     0.30544
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "nanodrone",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.1923,
+  "MAE_reliability_mean": 0.1932,
+  "MAE_delta_rel": 0.0048,
+  "per_seed": {
+   "nanodrone_seed42": {
+    "MAE": [
+     0.192228,
+     0.193016
+    ],
+    "RMSE": [
+     0.379669,
+     0.396349
+    ]
+   },
+   "nanodrone_seed43": {
+    "MAE": [
+     0.191978,
+     0.1933
+    ],
+    "RMSE": [
+     0.379478,
+     0.396366
+    ]
+   },
+   "nanodrone_seed44": {
+    "MAE": [
+     0.19255,
+     0.193212
+    ],
+    "RMSE": [
+     0.380319,
+     0.397012
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "physionet2012",
+  "n_seeds": 3,
+  "MAE_legacy_mean": 0.3766,
+  "MAE_reliability_mean": 0.3288,
+  "MAE_delta_rel": -0.1269,
+  "per_seed": {
+   "physionet2012_seed123": {
+    "MAE": [
+     0.39475,
+     0.328937
+    ],
+    "RMSE": [
+     0.687204,
+     0.624953
+    ]
+   },
+   "physionet2012_seed42": {
+    "MAE": [
+     0.394564,
+     0.328767
+    ],
+    "RMSE": [
+     0.68457,
+     0.623215
+    ]
+   },
+   "physionet2012_seed7": {
+    "MAE": [
+     0.340492,
+     0.328744
+    ],
+    "RMSE": [
+     0.637619,
+     0.621978
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ },
+ {
+  "dataset": "solo12",
+  "n_seeds": 1,
+  "MAE_legacy_mean": 0.1841,
+  "MAE_reliability_mean": 0.259,
+  "MAE_delta_rel": 0.4068,
+  "per_seed": {
+   "solo12_seed42": {
+    "MAE": [
+     0.18408,
+     0.258967
+    ],
+    "RMSE": [
+     0.261153,
+     0.441817
+    ]
+   }
+  },
+  "skipped_runs": [],
+  "note": "legacy=x86-64 stratified; new=arm64 reliability seed0; mixed platform delta, see REPRODUCE.md platform note"
+ }
+]
