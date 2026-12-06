@@ -1,6 +1,7 @@
 {
  "protocol": "PSW-I official repo rerun (Wang et al. ICLR 2025, PSW for Imputation), 12 domains x 3 seeds {7,42,123}, block20 rho=0.9",
- "source_script": "scripts/e6_psw_official.py",
+ "source_script": "scripts/baselines/run_e6_psw_official.py",
+ "archive_note": "Hand-assembled aggregate of the 36 per-seed psw_i_ini_<domain>_seed<seed>_metrics.json files written by source_script. Those per-seed files (which hold the per-epoch 'curve' and 'curve_epochs') are NOT part of the released archive; only this aggregate is. 'curve_converged' is a manual judgement recorded at run time from those curves, not a value emitted by the runner, and it cannot be re-derived from this file.",
  "domains": {
   "air_quality_italy": {
    "n_seeds": 3,

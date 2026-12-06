@@ -175,8 +175,11 @@ PSW-I from the official implementation (Wang et al., ICLR 2025,
 | solo12 | 0.4105 | 0.4180 | 0.3/0.29/0.27 |
 
 The two columns differ by the official repo scale convention on some domains;
-the order of magnitude and ranking vs DMHI (Table II) are unchanged. Training
-curves per seed are stored in the `curve` field of the per-seed jsons.
+the order of magnitude and ranking vs DMHI (Table II) are unchanged.
+Only this aggregate is archived: `scripts/baselines/run_e6_psw_official.py`
+writes a per-epoch `curve` into each per-seed metrics file, but those
+per-seed files are not part of the release, so the curves cannot be
+re-checked from the archive.
 
 ## E9: incremental update (R2-6, R2-9)
 

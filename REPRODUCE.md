@@ -242,7 +242,10 @@ domains (physionet2012, mimic) are covered in `data/DATA.md`.
   `pip install -e ".[baselines]"`. The two runners backed by external author
   repositories expect local checkouts at `csdi_official/` and
   `psw_i_official/` (not redistributable here; provenance in
-  `baselines/README.md`).
+  `baselines/README.md`). The training budget of each runner (epochs,
+  early-stopping patience, batch size) and the provenance of the Table II
+  baseline rows are tabulated in `results/README.md`, section
+  "Baseline rows — provenance and training budget".
 
 - **e4 analyses.** MD k-sensitivity, downstream transfer, N=4 determinism:
   `scripts/md_k_sensitivity.py`, `scripts/downstream_*.py`, `scripts/determinism_check.py`, consuming the same artifacts.

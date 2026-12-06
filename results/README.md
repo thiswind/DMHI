@@ -86,14 +86,56 @@ SIMD reduction order; see REPRODUCE.md). Verified on this repository:
   cell's gap to the runner-up method is more than 10x the drift; the
   smallest ratio over the 48 cells is 18.6x for this archive).
 
+## Baseline rows — provenance and training budget
+
+This file above reproduces the **DMHI row** of Table II from the released
+checkpoints. The learning-baseline rows of Table II (Linear, PSW-I, CSDI,
+BRITS, SAITS, ImputeFormer, TimeMixer) are the values reported in the
+manuscript; **no per-run metric files for those baselines are archived in
+this repository**, so they cannot be regenerated from the release archive.
+What the repository does provide:
+
+* Training budget of the baseline runners as shipped
+  (`scripts/baselines/`), read from the code:
+
+  | runner | method | epochs | early-stopping patience | batch | notes |
+  |---|---|---|---|---|---|
+  | `run_saits.py --method saits` | SAITS | 300 | 30 | 64 | PyPOTS >= 1.0 |
+  | `run_saits.py --method brits` | BRITS | 300 | 30 | 64 | PyPOTS >= 1.0 |
+  | `run_csdi.py` | CSDI | 200 | - | 16 | official `config/base.yaml`; `lr=1e-3`; `nsample=50` at eval |
+  | `run_imputeformer.py` | ImputeFormer | 100 | 20 | 64 | |
+  | `run_timemixer.py` | TimeMixer | 100 | 20 | 64 | |
+  | `run_e6_psw_official.py` | PSW-I | official repo | - | - | per-epoch curves written per seed, not archived (see below) |
+
+  Early stopping is validation-based: the validation split receives the same
+  block-missingness protocol as the test split (mask seed = seed + 1), and the
+  library's validation metric on held-out entries drives the patience counter.
+  These are the budgets the scripts *use*; they are not a record of how the
+  Table II baseline numbers were produced.
+* Measured training wall time that **is** archived: Home Gas, seed 7, x86
+  CPU, `results/revision-r1/e5_edge/deep_mem_*.json` — CSDI 11.6 min
+  (200 epochs), ImputeFormer 0.45 min. No training-time file is archived
+  for SAITS, BRITS or TimeMixer.
+* PSW-I official-repo rerun (12 domains x 3 seeds): the runner writes a
+  per-epoch training curve into each per-seed metrics file, but **only the
+  aggregate** `results/revision-r1/e6_psw/psw_i_official_summary.json` is
+  archived. It records per-seed training wall time (0.19-2.49 min on eleven
+  domains, 20.3-20.8 min on physionet2012) and a `curve_converged` flag.
+  That flag is a manual judgement made at run time; the curves themselves
+  are not in the release, so it cannot be re-checked from the archive.
+
+Consequently this repository does not by itself establish that every
+Table II baseline converged; a reader who wants to verify baseline training
+must retrain with the runners above.
+
 ## Table XI — inference speed
 
 | method | ms / sample | device | source |
 |---|---|---|---|
 | DMHI (deployed form) | 5.8 | CPU (Apple M4) | paper; no raw measurement file archived |
 | CSDI | 4900.6 | CPU (Apple M4) | paper; no raw measurement file archived |
-| CSDI | 823.9 | GPU | training-time ledger |
-| BRITS | 2.8 | GPU | training-time ledger |
+| CSDI | 823.9 | GPU | paper; no raw measurement file archived |
+| BRITS | 2.8 | GPU | paper; no raw measurement file archived |
 
 `python scripts/benchmark_speed.py` re-measures the DMHI column locally:
 verified 1.8-8.2 ms/sample across all released runs on Apple M4, i.e.

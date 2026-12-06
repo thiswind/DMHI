@@ -133,8 +133,11 @@ for dom, v in e6['domains'].items():
     A(f"| {dom} | {v['paper_protocol_mae_3seed']:.4f} | {v['official_scaled_mae_3seed']:.4f} | {trains} |")
 A('')
 A('The two columns differ by the official repo scale convention on some domains;')
-A('the order of magnitude and ranking vs DMHI (Table II) are unchanged. Training')
-A('curves per seed are stored in the `curve` field of the per-seed jsons.\n')
+A('the order of magnitude and ranking vs DMHI (Table II) are unchanged.')
+A('Only this aggregate is archived: `scripts/baselines/run_e6_psw_official.py`')
+A('writes a per-epoch `curve` into each per-seed metrics file, but those')
+A('per-seed files are not part of the release, so the curves cannot be')
+A('re-checked from the archive.\n')
 
 # ---------- e9 ----------
 A('## E9: incremental update (R2-6, R2-9)\n')
